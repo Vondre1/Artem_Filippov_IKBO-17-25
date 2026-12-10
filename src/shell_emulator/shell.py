@@ -6,7 +6,7 @@ import socket
 from pathlib import Path
 
 from .commands import COMMANDS
-from .errors import ShellError
+from .errors import ShellError, report_error
 
 
 def parse_line(line):
@@ -57,4 +57,4 @@ class Shell:
             except KeyboardInterrupt:
                 print()
             except ShellError as error:
-                print(f"Ошибка: {error}")
+                report_error(error)

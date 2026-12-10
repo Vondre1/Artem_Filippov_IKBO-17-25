@@ -3,3 +3,8 @@
 
 class ShellError(Exception):
     """Ошибка, которую можно показать пользователю."""
+
+
+def report_error(error):
+    """Вывести сообщение в общем формате."""
+    print(f"Ошибка: {error}")

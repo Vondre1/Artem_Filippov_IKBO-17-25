@@ -1,0 +1,7 @@
+[debug] vfs = /home/vondre/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25/vfs/minimal
+[debug] script = /home/vondre/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25/scripts/startup/stage2.txt
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls "My Documents"
+ls ['My Documents']
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ cd ..
+cd ['..']
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ exit
