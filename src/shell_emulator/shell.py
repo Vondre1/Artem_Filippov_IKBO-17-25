@@ -3,6 +3,7 @@
 import getpass
 import shlex
 import socket
+import time
 from pathlib import Path
 
 from .commands import COMMANDS
@@ -22,9 +23,11 @@ class Shell:
     """Состояние одного сеанса оболочки."""
 
     def __init__(self):
-        """Запомнить пользователя и имя компьютера."""
+        """Создать сеанс с пустой VFS и запустить отсчёт времени."""
         self.user = getpass.getuser()
         self.host = socket.gethostname()
+        self.started_at = time.monotonic()
+        self.cwd = ()
         self.vfs = VFS()
 
     def prompt(self):

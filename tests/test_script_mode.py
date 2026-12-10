@@ -1,13 +1,14 @@
 """Проверки исполнения стартовых скриптов."""
 
+import getpass
 import tempfile
 import unittest
 from pathlib import Path
 
 from test_cli import run_cli
 
-VALID_COMMAND = 'ls "My  Documents"'
-VALID_OUTPUT = "ls ['My  Documents']"
+VALID_COMMAND = "whoami"
+VALID_OUTPUT = getpass.getuser()
 
 
 def run_startup(lines, stdin=""):

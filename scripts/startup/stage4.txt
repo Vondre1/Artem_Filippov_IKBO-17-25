@@ -1,0 +1,11 @@
+ls /
+cd /a/b/c
+ls
+tail -n 3 log.txt
+whoami
+uptime
+cd ..
+ls .
+cd ~
+ls /root.txt
+exit

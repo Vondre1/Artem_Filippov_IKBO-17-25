@@ -7,7 +7,7 @@ import json
 import stat
 from dataclasses import dataclass, field
 
-from .errors import ShellError
+from .errors import PathNotFound, ShellError
 
 
 @dataclass
@@ -107,3 +107,28 @@ class VFS:
         records = sorted(tree_records(self.root), key=path_key)
         encoded = json.dumps(records, ensure_ascii=False, separators=(",", ":"))
         return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+    def resolve(self, path, cwd):
+        """Пройти виртуальный путь и вернуть его компоненты и узел."""
+        if not path:
+            raise PathNotFound("путь не найден")
+        parts = path.split("/")
+        if not path.startswith("/"):
+            parts = [*cwd, *parts]
+        resolved = []
+        nodes = [self.root]
+        for part in parts:
+            node = nodes[-1]
+            if not isinstance(node, DirectoryNode):
+                raise ShellError(f"«{path}» не является каталогом")
+            if part == "..":
+                if resolved:
+                    resolved.pop()
+                    nodes.pop()
+            elif part not in ("", "."):
+                child = node.children.get(part)
+                if child is None:
+                    raise PathNotFound(f"путь не найден «{path}»")
+                resolved.append(part)
+                nodes.append(child)
+        return tuple(resolved), nodes[-1]

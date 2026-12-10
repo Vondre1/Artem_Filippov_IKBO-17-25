@@ -1,9 +1,17 @@
 """Обработчики команд оболочки."""
 
-from .errors import ShellError
+import time
+
+from .errors import PathNotFound, ShellError
+from .vfs import DirectoryNode
 
 NO_ARGUMENTS = 0
 ONE_ARGUMENT = 1
+TAIL_OPTION_ARGUMENTS = 3
+DEFAULT_TAIL_LINES = 10
+MIN_TAIL_LINES = 0
+SECONDS_PER_MINUTE = 60
+MINUTES_PER_HOUR = 60
 
 
 def check_max_args(args, limit, name):
@@ -13,15 +21,27 @@ def check_max_args(args, limit, name):
 
 
 def ls(shell, args):
-    """Показать разобранные аргументы команды ls."""
+    """Вывести имя файла или отсортированные имена детей каталога."""
     check_max_args(args, ONE_ARGUMENT, "ls")
-    print(f"ls {args}")
+    path = args[0] if args else "."
+    parts, node = shell.vfs.resolve(path, shell.cwd)
+    if isinstance(node, DirectoryNode):
+        for name in sorted(node.children):
+            print(name)
+    else:
+        print(parts[-1])
 
 
 def cd(shell, args):
-    """Показать разобранные аргументы команды cd."""
+    """Установить текущий виртуальный каталог."""
     check_max_args(args, ONE_ARGUMENT, "cd")
-    print(f"cd {args}")
+    path = args[0] if args else "/"
+    if path == "~":
+        path = "/"
+    parts, node = shell.vfs.resolve(path, shell.cwd)
+    if not isinstance(node, DirectoryNode):
+        raise ShellError(f"«{path}» не является каталогом")
+    shell.cwd = parts
 
 
 def exit_shell(shell, args):
@@ -37,9 +57,74 @@ def vfs_info(shell, args):
     print(f"SHA-256: {shell.vfs.sha256()}")
 
 
+def whoami(shell, args):
+    """Вывести имя пользователя текущего сеанса."""
+    check_max_args(args, NO_ARGUMENTS, "whoami")
+    print(shell.user)
+
+
+def uptime(shell, args):
+    """Вывести время с запуска в формате H:MM:SS."""
+    check_max_args(args, NO_ARGUMENTS, "uptime")
+    elapsed = int(time.monotonic() - shell.started_at)
+    minutes, seconds = divmod(elapsed, SECONDS_PER_MINUTE)
+    hours, minutes = divmod(minutes, MINUTES_PER_HOUR)
+    print(f"up {hours}:{minutes:02d}:{seconds:02d}")
+
+
+def parse_tail_args(args):
+    """Разобрать путь к файлу и необязательный ключ -n."""
+    if not args:
+        raise ShellError("tail: укажите файл")
+    if args[0].startswith("-") and args[0] != "-n":
+        raise ShellError(f"tail: неизвестный флаг «{args[0]}»")
+    if args[0] == "-n":
+        if len(args) != TAIL_OPTION_ARGUMENTS:
+            raise ShellError("tail: после -n укажите число строк и файл")
+        _, number, path = args
+        try:
+            count = int(number)
+        except ValueError as error:
+            raise ShellError("tail: N должно быть целым числом") from error
+        if count < MIN_TAIL_LINES:
+            raise ShellError("tail: N должно быть неотрицательным")
+    else:
+        check_max_args(args, ONE_ARGUMENT, "tail")
+        count, path = DEFAULT_TAIL_LINES, args[0]
+    if path.startswith("-"):
+        raise ShellError(f"tail: неизвестный флаг «{path}»")
+    return count, path
+
+
+def tail_bytes(content, count):
+    """Выбрать последние строки с учётом завершающего перевода строки."""
+    if not count or not content:
+        return b""
+    newline = b"\n" if content.endswith(b"\n") else b""
+    body = content.removesuffix(b"\n")
+    if count > len(body):
+        return content
+    return b"\n".join(body.rsplit(b"\n", count)[-count:]) + newline
+
+
+def tail(shell, args):
+    """Вывести выбранные строки файла, заменив неверные байты UTF-8."""
+    count, path = parse_tail_args(args)
+    try:
+        _, node = shell.vfs.resolve(path, shell.cwd)
+    except PathNotFound as error:
+        raise ShellError(f"файл не найден «{path}»") from error
+    if isinstance(node, DirectoryNode):
+        raise ShellError(f"«{path}» является каталогом")
+    print(tail_bytes(node.content, count).decode(errors="replace"), end="")
+
+
 COMMANDS = {
     "ls": ls,
     "cd": cd,
     "exit": exit_shell,
     "vfs-info": vfs_info,
+    "whoami": whoami,
+    "uptime": uptime,
+    "tail": tail,
 }

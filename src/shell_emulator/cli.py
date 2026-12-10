@@ -46,9 +46,9 @@ def run_script(shell, path):
 
 def main(argv=None):
     """Запустить оболочку и вернуть код завершения."""
+    shell = Shell()
     options = parse_args(argv)
     print_parameters(options)
-    shell = Shell()
     try:
         if options.vfs is not None:
             shell.vfs = VFS.load(options.vfs)

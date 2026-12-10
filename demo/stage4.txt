@@ -1,0 +1,25 @@
+[debug] vfs = /home/vondre/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25/vfs/deep
+[debug] script = /home/vondre/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25/scripts/startup/stage4.txt
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls /
+a
+root.txt
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ cd /a/b/c
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls
+log.txt
+notes.txt
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ tail -n 3 log.txt
+Запись 14
+Запись 15
+Запись 16
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ whoami
+vondre
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ uptime
+up 0:00:00
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ cd ..
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls .
+c
+name.txt
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ cd ~
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls /root.txt
+root.txt
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ exit
