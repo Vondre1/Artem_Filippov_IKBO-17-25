@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .commands import COMMANDS
 from .errors import ShellError, report_error
+from .vfs import VFS
 
 
 def parse_line(line):
@@ -24,6 +25,7 @@ class Shell:
         """Запомнить пользователя и имя компьютера."""
         self.user = getpass.getuser()
         self.host = socket.gethostname()
+        self.vfs = VFS()
 
     def prompt(self):
         """Построить приглашение с текущим каталогом."""

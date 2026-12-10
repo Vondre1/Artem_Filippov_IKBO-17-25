@@ -30,4 +30,16 @@ def exit_shell(shell, args):
     return True
 
 
-COMMANDS = {"ls": ls, "cd": cd, "exit": exit_shell}
+def vfs_info(shell, args):
+    """Показать имя загруженной VFS и хеш её текущего дерева."""
+    check_max_args(args, NO_ARGUMENTS, "vfs-info")
+    print(f"VFS: {shell.vfs.name}")
+    print(f"SHA-256: {shell.vfs.sha256()}")
+
+
+COMMANDS = {
+    "ls": ls,
+    "cd": cd,
+    "exit": exit_shell,
+    "vfs-info": vfs_info,
+}

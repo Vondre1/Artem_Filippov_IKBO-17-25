@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .errors import ShellError, report_error
 from .shell import Shell
+from .vfs import VFS
 
 SUCCESS = 0
 FAILURE = 1
@@ -49,6 +50,8 @@ def main(argv=None):
     print_parameters(options)
     shell = Shell()
     try:
+        if options.vfs is not None:
+            shell.vfs = VFS.load(options.vfs)
         if options.script is not None and run_script(shell, options.script):
             return SUCCESS
     except ShellError as error:
