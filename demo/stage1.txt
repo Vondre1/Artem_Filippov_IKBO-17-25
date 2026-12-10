@@ -1,0 +1,11 @@
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls "My Documents"
+ls ['My Documents']
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ cd ..
+cd ['..']
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ unknown
+Ошибка: неизвестная команда «unknown»
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls "unfinished
+Ошибка: ошибка разбора строки (проверьте кавычки)
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls a b
+Ошибка: неверное число аргументов команды ls
+vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ exit

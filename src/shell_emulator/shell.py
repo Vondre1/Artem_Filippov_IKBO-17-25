@@ -1,0 +1,60 @@
+"""Состояние и интерактивный цикл оболочки."""
+
+import getpass
+import shlex
+import socket
+from pathlib import Path
+
+from .commands import COMMANDS
+from .errors import ShellError
+
+
+def parse_line(line):
+    """Разобрать строку по правилам кавычек UNIX."""
+    try:
+        return shlex.split(line, posix=True)
+    except ValueError as error:
+        raise ShellError("ошибка разбора строки (проверьте кавычки)") from error
+
+
+class Shell:
+    """Состояние одного сеанса оболочки."""
+
+    def __init__(self):
+        """Запомнить пользователя и имя компьютера."""
+        self.user = getpass.getuser()
+        self.host = socket.gethostname()
+
+    def prompt(self):
+        """Построить приглашение с текущим каталогом."""
+        path = Path.cwd()
+        try:
+            path = Path("~") / path.relative_to(Path.home())
+        except ValueError:
+            pass
+        return f"{self.user}@{self.host}:{path}$ "
+
+    def execute(self, line):
+        """Выполнить команду и вернуть признак завершения сеанса."""
+        tokens = parse_line(line)
+        if not tokens:
+            return False
+        name, *args = tokens
+        command = COMMANDS.get(name)
+        if command is None:
+            raise ShellError(f"неизвестная команда «{name}»")
+        return command(self, args)
+
+    def repl(self):
+        """Читать команды до exit или конца ввода."""
+        while True:
+            try:
+                if self.execute(input(self.prompt())):
+                    return 0
+            except EOFError:
+                print()
+                return 0
+            except KeyboardInterrupt:
+                print()
+            except ShellError as error:
+                print(f"Ошибка: {error}")
