@@ -134,3 +134,142 @@ class CommandTests(unittest.TestCase):
             with self.subTest(name=name):
                 with self.assertRaisesRegex(ShellError, "число аргументов"):
                     self.invoke(f"{name} extra")
+
+    def test_move_file_to_new_name_and_replace_file(self):
+        """Файл можно переименовать и записать поверх другого файла."""
+        original = self.shell.vfs.sha256()
+        self.invoke("mv z.txt renamed")
+        self.assertNotEqual(self.shell.vfs.sha256(), original)
+        self.assertEqual(self.invoke("tail renamed"), "first\nsecond\nthird")
+        self.invoke("mv renamed long")
+        self.assertEqual(self.invoke("tail long"), "first\nsecond\nthird")
+        self.assertEqual(self.invoke("ls /"), "a\nempty\nlong\n")
+        self.assertEqual((self.source / "z.txt").read_bytes(),
+                         b"first\nsecond\nthird")
+        self.assertEqual((self.source / "long").read_bytes(),
+                         b"row\n" * 11 + b"last\n")
+        self.assertFalse((self.source / "renamed").exists())
+
+    def test_move_into_directory(self):
+        """Существующий каталог принимает файл и целый подкаталог."""
+        self.invoke("mv /z.txt /empty")
+        self.invoke("mv /a/b /empty")
+        self.assertEqual(self.invoke("ls /empty"), "b\nz.txt\n")
+        self.assertEqual(self.invoke("ls /empty/b"), "raw\n")
+        self.assertEqual(
+            self.invoke("tail /empty/z.txt"), "first\nsecond\nthird"
+        )
+
+    def test_move_replaces_empty_directory(self):
+        """Пустой одноимённый каталог заменяется целым деревом."""
+        (self.source / "empty" / "a").mkdir()
+        self.shell.vfs = VFS.load(self.source)
+        self.invoke("mv /a /empty")
+        self.assertEqual(self.invoke("ls /empty/a"), "b\nempty\nshort\ntwo\n")
+        with self.assertRaisesRegex(ShellError, "путь не найден"):
+            self.invoke("ls /a")
+
+    def test_move_updates_cwd(self):
+        """Cwd обновляется после переименования его предка и его самого."""
+        self.invoke("cd /a/b")
+        self.invoke("mv /a /archive")
+        self.assertEqual(self.shell.cwd, ("archive", "b"))
+        self.assertEqual(self.invoke("ls"), "raw\n")
+        self.invoke("mv . /empty")
+        self.assertEqual(self.shell.cwd, ("empty", "b"))
+        self.assertEqual(self.invoke("tail ./raw"), "bad�\nlast�\n")
+
+    def test_move_errors_keep_tree(self):
+        """Ошибки перемещения не меняют хеш и cwd."""
+        (self.source / "empty" / "a").mkdir()
+        (self.source / "empty" / "a" / "data").touch()
+        (self.source / "empty" / "z.txt").mkdir()
+        self.shell.vfs = VFS.load(self.source)
+        self.invoke("cd /a/b")
+        digest = self.shell.vfs.sha256()
+        for command, message in (
+            ("mv /a /z.txt", "заменить"),
+            ("mv /z.txt /empty", "заменить"),
+            ("mv /a /a/b", "свой подкаталог"),
+            ("mv /a /a/b/new", "свой подкаталог"),
+            ("mv /a /empty", "не пуст"),
+            ("mv /a /a/.", "совпадают"),
+            ("mv /z.txt /", "совпадают"),
+            ("mv /a/b /a", "совпадают"),
+            ("mv /z.txt /a/../z.txt", "совпадают"),
+            ("mv / /x", "корень"),
+            ("mv /absent /x", "путь не найден"),
+            ("mv /z.txt /absent/x", "путь не найден"),
+            ("mv /z.txt /long/x", "не является каталогом"),
+            ("mv /z.txt", "укажите источник"),
+            ("mv /z.txt /x /y", "укажите источник"),
+        ):
+            with self.subTest(command=command):
+                with self.assertRaisesRegex(ShellError, message):
+                    self.invoke(command)
+                self.assertEqual(self.shell.vfs.sha256(), digest)
+                self.assertEqual(self.shell.cwd, ("a", "b"))
+
+    def test_commands_work_after_source_directory_is_deleted(self):
+        """ls, cd, tail и mv работают после удаления временного источника."""
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            (source / "docs").mkdir()
+            (source / "docs" / "text").write_bytes(b"content\n")
+            self.shell.vfs = VFS.load(source)
+        self.invoke("cd docs")
+        self.assertEqual(self.invoke("ls"), "text\n")
+        self.assertEqual(self.invoke("tail text"), "content\n")
+        self.invoke("mv text renamed")
+        self.assertEqual(self.invoke("ls"), "renamed\n")
+        self.assertFalse(source.exists())
+
+    def test_reload_success_resets_cwd_and_keeps_clock(self):
+        """Успешная загрузка по физическому пути заменяет дерево и имя."""
+        self.invoke("cd /a/b")
+        initial = self.shell.vfs.sha256()
+        start = self.shell.started_at
+        path = self.source.parent / "new tree"
+        path.mkdir()
+        (path / "new.txt").write_text("new", encoding="utf-8")
+        self.invoke(f'vfs-load "{path}"')
+        self.assertEqual(self.shell.cwd, ())
+        self.assertEqual(self.invoke("ls"), "new.txt\n")
+        self.assertEqual(self.shell.vfs.name, "new tree")
+        self.assertNotEqual(self.shell.vfs.sha256(), initial)
+        self.assertIn("VFS: new tree\n", self.invoke("vfs-info"))
+        self.assertEqual(self.shell.started_at, start)
+
+    def test_reload_failure_keeps_vfs_and_cwd(self):
+        """Ошибки загрузки сохраняют прежнее дерево и текущий каталог."""
+        self.invoke("cd /a/b")
+        vfs = self.shell.vfs
+        invalid = self.source.parent / "invalid"
+        invalid.mkdir()
+        (invalid / "file").touch()
+        (invalid / "link").symlink_to("missing")
+        for command in (
+            "vfs-load",
+            "vfs-load a b",
+            'vfs-load ""',
+            'vfs-load "invalid\x00path"',
+            f'vfs-load "{invalid}"',
+            f'vfs-load "{self.source / "missing"}"',
+            f'vfs-load "{self.source / "z.txt"}"',
+        ):
+            with self.subTest(command=command):
+                with self.assertRaises(ShellError):
+                    self.invoke(command)
+                self.assertIs(self.shell.vfs, vfs)
+                self.assertEqual(self.shell.cwd, ("a", "b"))
+        self.assertEqual(self.invoke("ls"), "raw\n")
+
+    def test_move_over_file_in_directory(self):
+        """В каталоге назначения заменяется одноимённый обычный файл."""
+        (self.source / "empty" / "z.txt").write_bytes(b"old")
+        self.shell.vfs = VFS.load(self.source)
+        self.invoke("mv /z.txt /empty")
+        self.assertEqual(
+            self.invoke("tail /empty/z.txt"), "first\nsecond\nthird"
+        )
+        self.assertEqual((self.source / "empty" / "z.txt").read_bytes(), b"old")

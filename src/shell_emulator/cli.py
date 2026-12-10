@@ -9,11 +9,21 @@ from .vfs import VFS
 
 SUCCESS = 0
 FAILURE = 1
+BAD_ARGUMENTS = 2
+
+
+class ArgumentParser(argparse.ArgumentParser):
+    """Парсер параметров с сообщением об ошибке на русском."""
+
+    def error(self, message):
+        """Завершить запуск при ошибке в аргументах CLI."""
+        self.exit(BAD_ARGUMENTS,
+                  "Ошибка: неверные параметры запуска (см. --help)\n")
 
 
 def parse_args(argv):
     """Прочитать параметры запуска."""
-    parser = argparse.ArgumentParser(description="Эмулятор оболочки ОС")
+    parser = ArgumentParser(description="Эмулятор оболочки ОС")
     parser.add_argument("--vfs", type=Path, metavar="ПУТЬ",
                         help="каталог виртуальной файловой системы")
     parser.add_argument("--script", type=Path, metavar="ПУТЬ",

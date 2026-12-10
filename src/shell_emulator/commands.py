@@ -1,12 +1,14 @@
 """Обработчики команд оболочки."""
 
 import time
+from pathlib import Path
 
 from .errors import PathNotFound, ShellError
-from .vfs import DirectoryNode
+from .vfs import VFS, DirectoryNode
 
 NO_ARGUMENTS = 0
 ONE_ARGUMENT = 1
+TWO_ARGUMENTS = 2
 TAIL_OPTION_ARGUMENTS = 3
 DEFAULT_TAIL_LINES = 10
 MIN_TAIL_LINES = 0
@@ -38,10 +40,7 @@ def cd(shell, args):
     path = args[0] if args else "/"
     if path == "~":
         path = "/"
-    parts, node = shell.vfs.resolve(path, shell.cwd)
-    if not isinstance(node, DirectoryNode):
-        raise ShellError(f"«{path}» не является каталогом")
-    shell.cwd = parts
+    shell.cwd, _ = shell.vfs.resolve_directory(path, shell.cwd)
 
 
 def exit_shell(shell, args):
@@ -119,6 +118,23 @@ def tail(shell, args):
     print(tail_bytes(node.content, count).decode(errors="replace"), end="")
 
 
+def mv(shell, args):
+    """Переместить узел VFS и при необходимости перенести cwd."""
+    if len(args) != TWO_ARGUMENTS:
+        raise ShellError("mv: укажите источник и назначение")
+    source, destination = args
+    shell.cwd = shell.vfs.move(source, destination, shell.cwd)
+
+
+def vfs_load(shell, args):
+    """Заменить VFS и сбросить cwd после успешной загрузки."""
+    if len(args) != ONE_ARGUMENT or not args[0]:
+        raise ShellError("vfs-load: укажите один физический путь")
+    loaded = VFS.load(Path(args[0]))
+    shell.vfs = loaded
+    shell.cwd = ()
+
+
 COMMANDS = {
     "ls": ls,
     "cd": cd,
@@ -127,4 +143,6 @@ COMMANDS = {
     "whoami": whoami,
     "uptime": uptime,
     "tail": tail,
+    "mv": mv,
+    "vfs-load": vfs_load,
 }

@@ -97,6 +97,8 @@ class VFS:
             raise ShellError(f"VFS: «{path}» не является каталогом") from error
         except PermissionError as error:
             raise ShellError(f"VFS: нет прав на чтение «{path}»") from error
+        except ValueError as error:
+            raise ShellError("VFS: недопустимый путь к каталогу") from error
         except OSError as error:
             detail = error.filename or path
             raise ShellError(f"VFS: ошибка чтения «{detail}»") from error
@@ -132,3 +134,64 @@ class VFS:
                 resolved.append(part)
                 nodes.append(child)
         return tuple(resolved), nodes[-1]
+
+    def resolve_directory(self, path, cwd):
+        """Разрешить путь и потребовать, чтобы его узел был каталогом."""
+        parts, node = self.resolve(path, cwd)
+        if not isinstance(node, DirectoryNode):
+            raise ShellError(f"«{path}» не является каталогом")
+        return parts, node
+
+    def parent_directory(self, parts):
+        """Найти родителя по непустому каноническому пути."""
+        _, directory = self.resolve_directory("/" + "/".join(parts[:-1]), ())
+        return directory
+
+    def move_target(self, destination, cwd, source_parts):
+        """Найти конечный путь, учитывая существующий каталог назначения."""
+        try:
+            parts, node = self.resolve(destination, cwd)
+        except PathNotFound as error:
+            parent, separator, name = destination.rpartition("/")
+            if name in ("", ".", ".."):
+                message = f"назначение «{destination}» не найдено"
+                raise ShellError(message) from error
+            parent_path = parent or ("/" if separator else ".")
+            parent_parts, _ = self.resolve_directory(parent_path, cwd)
+            return (*parent_parts, name)
+        if parts == source_parts:
+            raise ShellError("источник и назначение совпадают")
+        if isinstance(node, DirectoryNode):
+            return (*parts, source_parts[-1])
+        return parts
+
+    def move(self, source, destination, cwd):
+        """Переместить узел после всех проверок и вернуть новый cwd."""
+        source_parts, node = self.resolve(source, cwd)
+        if not source_parts:
+            raise ShellError("корень VFS перемещать нельзя")
+        target_parts = self.move_target(destination, cwd, source_parts)
+        if source_parts == target_parts:
+            raise ShellError("источник и назначение совпадают")
+        depth = len(source_parts)
+        if target_parts[:depth] == source_parts:
+            raise ShellError("каталог нельзя переместить в свой подкаталог")
+        source_parent = self.parent_directory(source_parts)
+        target_parent = self.parent_directory(target_parts)
+        target_name = target_parts[-1]
+        check_replacement(node, target_parent.children.get(target_name))
+        target_parent.children[target_name] = node
+        del source_parent.children[source_parts[-1]]
+        if cwd[:depth] == source_parts:
+            return (*target_parts, *cwd[depth:])
+        return cwd
+
+
+def check_replacement(source, target):
+    """Проверить совместимость типов и пустоту заменяемого каталога."""
+    if target is None:
+        return
+    if isinstance(source, DirectoryNode) != isinstance(target, DirectoryNode):
+        raise ShellError("нельзя заменить файл каталогом или каталог файлом")
+    if isinstance(target, DirectoryNode) and target.children:
+        raise ShellError("каталог назначения не пуст")

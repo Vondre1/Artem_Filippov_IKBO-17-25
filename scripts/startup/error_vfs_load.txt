@@ -1,0 +1,2 @@
+vfs-info
+vfs-load vfs/absent

@@ -1,0 +1,15 @@
+vfs-info
+cd /a/b/c
+mv /a /archive
+ls .
+tail -n 2 log.txt
+mv notes.txt renamed.txt
+ls renamed.txt
+vfs-info
+vfs-load vfs/files
+ls
+tail -n 2 log.txt
+vfs-info
+whoami
+uptime
+exit

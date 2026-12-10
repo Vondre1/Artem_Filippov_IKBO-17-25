@@ -8,10 +8,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_cli(*args, stdin=""):
+def run_cli(*args, stdin="", cwd=ROOT):
     """Запустить эмулятор с указанными аргументами и вводом."""
     return subprocess.run(
-        [str(ROOT / "run.sh"), *map(str, args)], cwd=ROOT, input=stdin,
+        [str(ROOT / "run.sh"), *map(str, args)], cwd=cwd, input=stdin,
         capture_output=True, text=True, timeout=5, check=False,
     )
 
@@ -58,3 +58,26 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("Ошибка: не удалось прочитать скрипт", result.stdout)
         self.assertEqual(result.stderr, "")
+
+    def test_bad_arguments(self):
+        """Синтаксические ошибки CLI имеют русский текст и код два."""
+        for args in (("--unknown",), ("--script",)):
+            with self.subTest(args=args):
+                result = run_cli(*args)
+                self.assertEqual(result.returncode, 2)
+                self.assertTrue(result.stderr.startswith("Ошибка:"))
+
+    def test_reload_relative_to_process(self):
+        """Относительный физический путь берётся из cwd процесса."""
+        with tempfile.TemporaryDirectory() as directory:
+            cwd = Path(directory)
+            (cwd / "first" / "inside").mkdir(parents=True)
+            (cwd / "second").mkdir()
+            (cwd / "second" / "file").touch()
+            result = run_cli(
+                "--vfs", "first", cwd=cwd,
+                stdin="cd inside\nvfs-load second\nls\nvfs-info\nexit\n",
+            )
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("$ file\n", result.stdout)
+        self.assertIn("$ VFS: second\n", result.stdout)
