@@ -1,6 +1,6 @@
 [debug] vfs = /home/vondre/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25/vfs/deep
 [debug] script = /home/vondre/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25/scripts/startup/stage3.txt
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ vfs-info
+vondre@vondrePC:~$ vfs-info
 VFS: deep
-SHA-256: 8e616aa18d5df6d8cebc7371e83fb203e6326d440ef310026d1f60952e4eb6c8
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ exit
+SHA-256: facbec91d2b800070ab9dbc01c33af628b2ac464814282e9618123b55dea0cb2
+vondre@vondrePC:~$ exit

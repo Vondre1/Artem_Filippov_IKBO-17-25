@@ -31,12 +31,15 @@ class Shell:
         self.vfs = VFS()
 
     def prompt(self):
-        """Построить приглашение с текущим каталогом."""
-        path = Path.cwd()
-        try:
-            path = Path("~") / path.relative_to(Path.home())
-        except ValueError:
-            pass
+        """Показать виртуальный каталог после загрузки VFS."""
+        if self.vfs.source_path is not None:
+            path = Path("~").joinpath(*self.cwd)
+        else:
+            path = Path.cwd()
+            try:
+                path = Path("~") / path.relative_to(Path.home())
+            except ValueError:
+                pass
         return f"{self.user}@{self.host}:{path}$ "
 
     def execute(self, line):

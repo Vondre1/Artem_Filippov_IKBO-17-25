@@ -6,6 +6,7 @@ import hashlib
 import json
 import stat
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from .errors import PathNotFound, ShellError
 
@@ -74,10 +75,11 @@ def path_key(record):
 
 @dataclass
 class VFS:
-    """Загруженное дерево и имя его исходного каталога."""
+    """Дерево, имя и физический путь исходного каталога."""
 
     name: str = "empty"
     root: DirectoryNode = field(default_factory=DirectoryNode)
+    source_path: Path | None = None
 
     @classmethod
     def load(cls, path):
@@ -88,7 +90,7 @@ class VFS:
                 raise ShellError(f"VFS: символическая ссылка «{path}»")
             if not stat.S_ISDIR(mode):
                 raise ShellError(f"VFS: «{path}» не является каталогом")
-            name = path.resolve().name or "/"
+            source_path = path.resolve()
             root = DirectoryNode()
             read_tree(path, root)
         except FileNotFoundError as error:
@@ -102,7 +104,7 @@ class VFS:
         except OSError as error:
             detail = error.filename or path
             raise ShellError(f"VFS: ошибка чтения «{detail}»") from error
-        return cls(name, root)
+        return cls(source_path.name or "/", root, source_path)
 
     def sha256(self):
         """Посчитать SHA-256 по отсортированным записям дерева."""

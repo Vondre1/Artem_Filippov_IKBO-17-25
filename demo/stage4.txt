@@ -1,25 +1,26 @@
 [debug] vfs = /home/vondre/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25/vfs/deep
 [debug] script = /home/vondre/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25/scripts/startup/stage4.txt
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls /
+vondre@vondrePC:~$ ls /
 a
+container
 root.txt
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ cd /a/b/c
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls
+vondre@vondrePC:~$ cd /a/b/c
+vondre@vondrePC:~/a/b/c$ ls
 log.txt
 notes.txt
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ tail -n 3 log.txt
+vondre@vondrePC:~/a/b/c$ tail -n 3 log.txt
 Запись 14
 Запись 15
 Запись 16
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ whoami
+vondre@vondrePC:~/a/b/c$ whoami
 vondre
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ uptime
+vondre@vondrePC:~/a/b/c$ uptime
 up 0:00:00
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ cd ..
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls .
+vondre@vondrePC:~/a/b/c$ cd ..
+vondre@vondrePC:~/a/b$ ls .
 c
 name.txt
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ cd ~
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls /root.txt
+vondre@vondrePC:~/a/b$ cd ~
+vondre@vondrePC:~$ ls /root.txt
 root.txt
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ exit
+vondre@vondrePC:~$ exit

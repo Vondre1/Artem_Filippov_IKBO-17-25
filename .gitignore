@@ -3,5 +3,3 @@ __pycache__/
 .venv/
 .idea/
 .vscode/
-.omc/
-.codex-bridge.execute.lock

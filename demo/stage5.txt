@@ -1,35 +1,35 @@
 [debug] vfs = /home/vondre/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25/vfs/deep
 [debug] script = /home/vondre/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25/scripts/startup/stage5.txt
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ vfs-info
+vondre@vondrePC:~$ vfs-info
 VFS: deep
 SHA-256: facbec91d2b800070ab9dbc01c33af628b2ac464814282e9618123b55dea0cb2
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ cd /a/b/c
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ mv /a /archive
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls .
+vondre@vondrePC:~$ cd /a/b/c
+vondre@vondrePC:~/a/b/c$ mv /a /archive
+vondre@vondrePC:~/archive/b/c$ ls .
 log.txt
 notes.txt
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ tail -n 2 log.txt
+vondre@vondrePC:~/archive/b/c$ tail -n 2 log.txt
 Запись 15
 Запись 16
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ mv notes.txt renamed.txt
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls renamed.txt
+vondre@vondrePC:~/archive/b/c$ mv notes.txt renamed.txt
+vondre@vondrePC:~/archive/b/c$ ls renamed.txt
 renamed.txt
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ vfs-info
+vondre@vondrePC:~/archive/b/c$ vfs-info
 VFS: deep
 SHA-256: 414a64ca11447ddff11ab72ab418eaa66c2bd9102253fd6097b5442824c32caf
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ vfs-load vfs/files
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ ls
+vondre@vondrePC:~/archive/b/c$ vfs-load vfs/files
+vondre@vondrePC:~$ ls
 docs
 log.txt
 readme.txt
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ tail -n 2 log.txt
+vondre@vondrePC:~$ tail -n 2 log.txt
 Запись 15
 Запись 16
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ vfs-info
+vondre@vondrePC:~$ vfs-info
 VFS: files
 SHA-256: 8af630895fa4fa1715615f36ebd444a6b07deed33052141c2a868d30d4d6ff1c
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ whoami
+vondre@vondrePC:~$ whoami
 vondre
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ uptime
+vondre@vondrePC:~$ uptime
 up 0:00:00
-vondre@vondrePC:~/Документы/вуз/конфигурационное-управление/Artem_Filippov_IKBO-17-25$ exit
+vondre@vondrePC:~$ exit
