@@ -1,0 +1,53 @@
+
+$ ./run.sh --config configs/cargo/quote.ini
+quote@1.0.40
+Прямые зависимости:
+proc-macro2 ^1.0.80 kind=normal included
+rustversion ^1.0 kind=dev excluded (dev)
+trybuild ^1.0.66 kind=dev excluded (dev)
+
+$ ./run.sh --config configs/cargo/unicode-ident.ini
+unicode-ident@1.0.18
+Прямые зависимости:
+criterion ^0.5 kind=dev excluded (dev)
+fst ^0.4 kind=dev excluded (dev)
+rand ^0.9 kind=dev excluded (dev)
+roaring ^0.10 kind=dev excluded (dev)
+ucd-trie ^0.1 kind=dev excluded (dev)
+unicode-xid ^0.2.6 kind=dev excluded (dev)
+
+$ ./run.sh --config configs/cargo/syn.ini
+syn@2.0.100
+Прямые зависимости:
+anyhow ^1 kind=dev excluded (dev)
+automod ^1 kind=dev excluded (dev)
+flate2 ^1 kind=dev excluded (dev)
+insta ^1 kind=dev excluded (dev)
+proc-macro2 ^1.0.91 kind=normal included
+quote ^1.0.35 kind=normal excluded (optional)
+rayon ^1 kind=dev excluded (dev)
+ref-cast ^1 kind=dev excluded (dev)
+reqwest ^0.12 kind=dev excluded (dev)
+rustversion ^1 kind=dev excluded (dev)
+syn-test-suite ^0 kind=dev excluded (dev)
+tar ^0.4.16 kind=dev excluded (dev)
+termcolor ^1 kind=dev excluded (dev)
+unicode-ident ^1 kind=normal included
+walkdir ^2.3.2 kind=dev excluded (dev)
+
+$ ./run.sh --config configs/linear.ini
+Конфигурация тестового режима проверена.
+
+$ demo_ini=$(mktemp)
+
+$ sed 's/package_version = 1.0.40/package_version = 999.0.0/' configs/default.ini > "$demo_ini"
+$ ./run.sh --config "$demo_ini"
+Ошибка: Версия не найдена: quote@999.0.0
+[exit 1]
+
+$ sed 's/package_name = quote/package_name = pr2-demo-crate-27-not-found/' configs/default.ini > "$demo_ini"
+$ ./run.sh --config "$demo_ini"
+Ошибка: Пакет не найден: https://index.crates.io/pr/2-/pr2-demo-crate-27-not-found (HTTP 404)
+[exit 1]
+
+$ rm "$demo_ini"

@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .errors import ConfigError
+from .errors import ConfigError, SemVerError
+from .semver import Version
 
 ROOT = Path(__file__).resolve().parents[2]
 SECTION = "dependency_graph"
@@ -18,13 +19,6 @@ DEFAULTS = {
     "ascii_tree": "false",
 }
 KEYS = {*DEFAULTS, "package_name", "package_version", "repository_url"}
-NUMBER = r"(?:0|[1-9][0-9]*)"
-PRERELEASE = rf"(?:{NUMBER}|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
-VERSION = re.compile(
-    rf"{NUMBER}\.{NUMBER}\.{NUMBER}"
-    rf"(?:-{PRERELEASE}(?:\.{PRERELEASE})*)?"
-    r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
-)
 
 
 @dataclass(frozen=True)
@@ -122,8 +116,11 @@ def load_config(path: Path) -> Config:
     if re.fullmatch(pattern, name) is None:
         raise ConfigError(f"package_name: ожидается имя формата {pattern}")
     version = values.get("package_version", "")
-    if VERSION.fullmatch(version) is None:
-        raise ConfigError("package_version: ожидается полная версия SemVer")
+    try:
+        Version.parse(version)
+    except SemVerError as error:
+        message = "package_version: ожидается полная версия SemVer"
+        raise ConfigError(message) from error
     if test_mode and version != TEST_VERSION:
         raise ConfigError(f"package_version: в тестовом режиме {TEST_VERSION}")
     return Config(

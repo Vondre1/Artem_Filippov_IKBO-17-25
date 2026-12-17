@@ -1,0 +1,2 @@
+{"name":"quote","vers":"1.0.40","yanked":false,"deps":[{"name":"pm","package":"proc-macro2","req":"^1.0.80","kind":null,"optional":false,"target":null},{"name":"helper","req":"~0.2","kind":"build"},{"name":"trybuild","req":"^1","kind":"dev","registry":"https://other.example/"},{"name":"extra","req":"*","optional":true},{"name":"platform","req":"1.*","target":"cfg(windows)"}]}
+{"name":"quote","vers":"1.0.41","yanked":true,"deps":[]}
