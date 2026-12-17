@@ -1,0 +1,200 @@
+
+$ d2 --version
+v0.11.0
+
+$ ./run.sh --config configs/cargo/unicode-ident.ini
+Сохранён D2: output/unicode-ident.d2
+unicode-ident@1.0.18
+Сохранён PNG: output/unicode-ident.png
+
+$ file output/unicode-ident.d2 output/unicode-ident.png
+output/unicode-ident.d2:  ASCII text
+output/unicode-ident.png: PNG image data, 780 x 492, 8-bit/color RGB, non-interlaced
+
+$ cp output/unicode-ident.d2 demo/graphs/unicode-ident.d2
+
+$ ./run.sh --config configs/cargo/quote.ini
+Сохранён D2: output/quote.d2
+quote@1.0.40
+`-- proc-macro2@1.0.107
+    `-- unicode-ident@1.0.27
+Сохранён PNG: output/quote.png
+
+$ file output/quote.d2 output/quote.png
+output/quote.d2:  ASCII text
+output/quote.png: PNG image data, 1814 x 492, 8-bit/color RGB, non-interlaced
+
+$ cp output/quote.d2 demo/graphs/quote.d2
+
+$ ./run.sh --config configs/cargo/syn.ini
+Сохранён D2: output/syn.d2
+syn@2.0.100
+|-- proc-macro2@1.0.107
+|   `-- unicode-ident@1.0.27
+`-- unicode-ident@1.0.27 [already shown]
+Сохранён PNG: output/syn.png
+
+$ file output/syn.d2 output/syn.png
+output/syn.d2:  ASCII text
+output/syn.png: PNG image data, 1798 x 572, 8-bit/color RGB, non-interlaced
+
+$ cp output/syn.d2 demo/graphs/syn.d2
+
+$ ./run.sh --config configs/linear.ini
+Сохранён D2: output/linear.d2
+A
+`-- B
+    `-- C
+Сохранён PNG: output/linear.png
+
+$ cp output/linear.d2 demo/graphs/linear.d2
+
+$ ./run.sh --config configs/diamond.ini
+Сохранён D2: output/diamond.d2
+A
+|-- B
+|   `-- D
+`-- C
+    `-- D [already shown]
+Сохранён PNG: output/diamond.png
+
+$ cp output/diamond.d2 demo/graphs/diamond.d2
+
+$ ./run.sh --config configs/cycle.ini
+Сохранён D2: output/cycle.d2
+A
+`-- B
+    `-- C
+        `-- A [cycle]
+Сохранён PNG: output/cycle.png
+
+$ cp output/cycle.d2 demo/graphs/cycle.d2
+
+$ ./run.sh --config configs/self_cycle.ini
+Сохранён D2: output/self_cycle.d2
+A
+`-- A [cycle]
+Сохранён PNG: output/self_cycle.png
+
+$ cp output/self_cycle.d2 demo/graphs/self_cycle.d2
+
+$ ./run.sh --config configs/disconnected.ini
+Сохранён D2: output/disconnected.d2
+A
+`-- B
+Сохранён PNG: output/disconnected.png
+
+$ cp output/disconnected.d2 demo/graphs/disconnected.d2
+
+$ ./run.sh
+Сохранён D2: output/graph.d2
+Сохранён PNG: output/graph.png
+
+$ file output/graph.d2 output/graph.png
+output/graph.d2:  ASCII text
+output/graph.png: PNG image data, 1814 x 492, 8-bit/color RGB, non-interlaced
+
+Проверка поведения при отсутствии d2 в PATH.
+$ PATH=/usr/bin:/bin ./run.sh --config configs/cycle.ini
+Сохранён D2: output/cycle.d2
+A
+`-- B
+    `-- C
+        `-- A [cycle]
+Ошибка: Команда d2 не найдена в PATH.
+[exit 1]
+
+$ file output/cycle.d2
+output/cycle.d2: ASCII text
+
+$ ./scripts/compare_cargo.sh
+
+=== unicode-ident ===
++ cargo --version
+cargo 1.85.1 (d73d2caf9 2024-12-31)
++ cargo generate-lockfile
+    Updating crates.io index
+     Locking 1 package to latest compatible version
+      Adding unicode-ident v1.0.18 (available: v1.0.27)
++ cargo tree --locked -e normal,build
+ Downloading crates ...
+  Downloaded unicode-ident v1.0.18
+comparison v0.1.0 (/work)
+└── unicode-ident v1.0.18
++ cargo build --locked -j 1 -v
++ sed -n /Compiling/p; /Running .*\/build-script-build/p build.log
+   Compiling unicode-ident v1.0.18
+   Compiling comparison v0.1.0 (/work)
+
+=== quote ===
++ cargo --version
+cargo 1.85.1 (d73d2caf9 2024-12-31)
++ cargo generate-lockfile
+    Updating crates.io index
+     Locking 3 packages to latest compatible versions
+      Adding quote v1.0.40 (available: v1.0.47)
++ cargo tree --locked -e normal,build
+ Downloading crates ...
+  Downloaded unicode-ident v1.0.27
+  Downloaded quote v1.0.40
+  Downloaded proc-macro2 v1.0.107
+comparison v0.1.0 (/work)
+└── quote v1.0.40
+    └── proc-macro2 v1.0.107
+        └── unicode-ident v1.0.27
++ cargo build --locked -j 1 -v
++ sed -n /Compiling/p; /Running .*\/build-script-build/p build.log
+   Compiling proc-macro2 v1.0.107
+     Running `/work/target/debug/build/proc-macro2-bbc20c9052425716/build-script-build`
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.40
+   Compiling comparison v0.1.0 (/work)
+
+=== syn ===
++ cargo --version
+cargo 1.85.1 (d73d2caf9 2024-12-31)
++ cargo generate-lockfile
+    Updating crates.io index
+     Locking 4 packages to latest compatible versions
+      Adding syn v2.0.100 (available: v2.0.119)
++ cargo tree --locked -e normal,build
+ Downloading crates ...
+  Downloaded unicode-ident v1.0.27
+  Downloaded quote v1.0.47
+  Downloaded proc-macro2 v1.0.107
+  Downloaded syn v2.0.100
+comparison v0.1.0 (/work)
+└── syn v2.0.100
+    ├── proc-macro2 v1.0.107
+    │   └── unicode-ident v1.0.27
+    ├── quote v1.0.47
+    │   └── proc-macro2 v1.0.107 (*)
+    └── unicode-ident v1.0.27
++ cargo build --locked -j 1 -v
++ sed -n /Compiling/p; /Running .*\/build-script-build/p build.log
+   Compiling proc-macro2 v1.0.107
+     Running `/work/target/debug/build/proc-macro2-bbc20c9052425716/build-script-build`
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+     Running `/work/target/debug/build/quote-e5d7ff731743412e/build-script-build`
+   Compiling syn v2.0.100
+   Compiling comparison v0.1.0 (/work)
+
+Для unicode-ident и quote деревья совпали после удаления узла comparison,
+который в эксперименте служит обёрткой для точно закреплённой версии.
+Для syn Cargo добавил quote v1.0.47. Features по умолчанию активируют это
+ребро, которое в индексе для syn 2.0.100 помечено optional=true. Учебный
+инструмент исключает optional, dev и target-специфичные зависимости.
+Фильтр Cargo -e normal,build также убирает dev из сравнения.
+
+Строка «Compiling proc-macro2» в Cargo появляется раньше unicode-ident.
+В этом выводе видно отдельное выполнение build-script пакета proc-macro2.
+Подробный вызов rustc для библиотеки с --extern unicode_ident сохранён
+в stage4.txt. Cargo планирует отдельные единицы сборки, поэтому даже
+при -j 1 порядок строк «Compiling» может зависеть от выбора готовой
+задачи. Параллельная сборка дополнительно влияет на порядок сообщений.
+
+Cargo согласует версии во всём проекте, фиксирует выбранный набор
+в Cargo.lock и использует его с --locked. Учебный DFS разрешает
+каждое ребро отдельно по текущим данным Sparse Index. Поэтому при
+изменениях индекса или пересечении требований возможны другие версии.

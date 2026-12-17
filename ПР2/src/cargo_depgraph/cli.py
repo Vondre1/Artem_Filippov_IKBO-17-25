@@ -1,14 +1,15 @@
-"""Determine the dependency loading order on the command line."""
+"""Export and render the dependency graph on the command line."""
 
 import argparse
 import sys
 from pathlib import Path
 
+from .ascii_tree import ascii_tree
 from .cargo_repository import CargoRepository
 from .config import ROOT, Config, load_config
+from .d2_export import render_png, write_d2
 from .errors import ConfigError, GraphError
-from .graph import Graph, build_graph, format_cycles
-from .order import loading_order
+from .graph import Graph, build_graph
 from .test_repository import TestRepository
 
 
@@ -22,18 +23,16 @@ def load_graph(config: Config) -> Graph:
 
 
 def run(config: Config) -> None:
-    """Show DFS postorder when all dependencies can precede their packages."""
+    """Save D2, optionally print the tree, and render the PNG."""
     graph = load_graph(config)
-    mode = config.test_mode
-    print(f"Корень: {graph.root.label(mode)}")
-    order = loading_order(graph)
-    if order is None:
-        print("Loading order cannot be determined.")
-        print(format_cycles(graph.cycles, mode))
-        return
-    print("Порядок загрузки:")
-    for item in order:
-        print(item.label(mode))
+    png = Path("output") / config.output_file
+    source = png.with_suffix(".d2")
+    write_d2(graph, ROOT / source, config.test_mode)
+    print(f"Сохранён D2: {source}")
+    if config.ascii_tree:
+        print(ascii_tree(graph, config.test_mode), flush=True)
+    render_png(ROOT / source, ROOT / png)
+    print(f"Сохранён PNG: {png}")
 
 
 def main() -> int:
