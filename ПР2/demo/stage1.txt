@@ -1,0 +1,50 @@
+
+$ ./run.sh
+package_name=quote
+repository_url=https://index.crates.io/
+test_mode=false
+package_version=1.0.40
+output_file=graph.png
+ascii_tree=false
+
+$ ./run.sh --config configs/linear.ini
+package_name=A
+repository_url=tests/fixtures/repositories/linear.json
+test_mode=true
+package_version=1.0.0
+output_file=linear.png
+ascii_tree=true
+
+$ demo_ini=$(mktemp)
+
+$ sed 's/package_name = quote/package_name = bad\/name/' configs/default.ini > "$demo_ini"
+$ ./run.sh --config "$demo_ini"
+Ошибка конфигурации: package_name: ожидается имя формата [A-Za-z0-9_-]+
+[exit 1]
+
+$ sed 's/package_version = 1.0.40/package_version = 1.0/' configs/default.ini > "$demo_ini"
+$ ./run.sh --config "$demo_ini"
+Ошибка конфигурации: package_version: ожидается полная версия SemVer
+[exit 1]
+
+$ sed '$a repository_url = ftp://example.com' configs/default.ini > "$demo_ini"
+$ ./run.sh --config "$demo_ini"
+Ошибка конфигурации: repository_url: ожидается HTTP/HTTPS URL с хостом
+[exit 1]
+
+$ sed '$a test_mode = yes' configs/default.ini > "$demo_ini"
+$ ./run.sh --config "$demo_ini"
+Ошибка конфигурации: test_mode: ожидается true или false
+[exit 1]
+
+$ sed '$a output_file = ../graph.png' configs/default.ini > "$demo_ini"
+$ ./run.sh --config "$demo_ini"
+Ошибка конфигурации: output_file: ожидается имя PNG без пути
+[exit 1]
+
+$ sed '$a ascii_tree = maybe' configs/default.ini > "$demo_ini"
+$ ./run.sh --config "$demo_ini"
+Ошибка конфигурации: ascii_tree: ожидается true или false
+[exit 1]
+
+$ rm "$demo_ini"
