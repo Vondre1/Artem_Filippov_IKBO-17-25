@@ -1,4 +1,4 @@
-"""Build and display the reachable dependency graph."""
+"""Determine the dependency loading order on the command line."""
 
 import argparse
 import sys
@@ -8,6 +8,7 @@ from .cargo_repository import CargoRepository
 from .config import ROOT, Config, load_config
 from .errors import ConfigError, GraphError
 from .graph import Graph, build_graph, format_cycles
+from .order import loading_order
 from .test_repository import TestRepository
 
 
@@ -21,17 +22,18 @@ def load_graph(config: Config) -> Graph:
 
 
 def run(config: Config) -> None:
-    """Show the root, graph size, directed edges, and observed cycles."""
+    """Show DFS postorder when all dependencies can precede their packages."""
     graph = load_graph(config)
     mode = config.test_mode
-    edges = graph.edges()
     print(f"Корень: {graph.root.label(mode)}")
-    print(f"Вершины: {len(graph.adjacency)}, рёбра: {len(edges)}")
-    print("Рёбра:")
-    for source, target in edges:
-        print(f"{source.label(mode)} -> {target.label(mode)}")
-    print("Циклы:")
-    print(format_cycles(graph.cycles, mode) if graph.cycles else "(нет)")
+    order = loading_order(graph)
+    if order is None:
+        print("Loading order cannot be determined.")
+        print(format_cycles(graph.cycles, mode))
+        return
+    print("Порядок загрузки:")
+    for item in order:
+        print(item.label(mode))
 
 
 def main() -> int:

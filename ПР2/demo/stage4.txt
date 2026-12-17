@@ -1,0 +1,182 @@
+
+$ ./run.sh --config configs/linear.ini
+Корень: A
+Порядок загрузки:
+C
+B
+A
+
+$ ./run.sh --config configs/diamond.ini
+Корень: A
+Порядок загрузки:
+D
+B
+C
+A
+
+$ ./run.sh --config configs/cycle.ini
+Корень: A
+Loading order cannot be determined.
+A -> B -> C -> A
+
+$ ./run.sh --config configs/self_cycle.ini
+Корень: A
+Loading order cannot be determined.
+A -> A
+
+$ ./run.sh --config configs/disconnected.ini
+Корень: A
+Порядок загрузки:
+B
+A
+
+$ ./run.sh --config configs/cargo/quote.ini
+Корень: quote@1.0.40
+Порядок загрузки:
+unicode-ident@1.0.27
+proc-macro2@1.0.107
+quote@1.0.40
+
+$ ./run.sh --config configs/cargo/syn.ini
+Корень: syn@2.0.100
+Порядок загрузки:
+unicode-ident@1.0.27
+proc-macro2@1.0.107
+syn@2.0.100
+
+Сравнение с Cargo 1.85.1 в Docker. Строки подробной сборки отобраны sed.
+
+$ crate=unicode-ident; version=1.0.18
+$ printf '[package]\nname = "comparison"\nversion = "0.1.0"\nedition = "2021"\n[dependencies]\n%s = "=%s"\n' "$crate" "$version" |
+    docker run --rm -i -w /work rust:1.85-slim sh -ec '
+        cat > Cargo.toml
+        mkdir src
+        printf "fn main() {}\n" > src/main.rs
+        set -x
+        cargo --version
+        cargo generate-lockfile
+        cargo tree --locked -e normal,build
+        cargo build --locked -j 1 -v > build.log 2>&1 || {
+            cat build.log
+            exit 1
+        }
+        sed -n "/Compiling/p; /Running .*\/build-script-build/p; /Running .*rustc --crate-name proc_macro2 /p" build.log
+    '
++ cargo --version
+cargo 1.85.1 (d73d2caf9 2024-12-31)
++ cargo generate-lockfile
+    Updating crates.io index
+     Locking 1 package to latest compatible version
+      Adding unicode-ident v1.0.18 (available: v1.0.27)
++ cargo tree --locked -e normal,build
+ Downloading crates ...
+  Downloaded unicode-ident v1.0.18
+comparison v0.1.0 (/work)
+└── unicode-ident v1.0.18
++ cargo build --locked -j 1 -v
++ sed -n /Compiling/p; /Running .*\/build-script-build/p; /Running .*rustc --crate-name proc_macro2 /p build.log
+   Compiling unicode-ident v1.0.18
+   Compiling comparison v0.1.0 (/work)
+
+$ crate=quote; version=1.0.40
+$ printf '[package]\nname = "comparison"\nversion = "0.1.0"\nedition = "2021"\n[dependencies]\n%s = "=%s"\n' "$crate" "$version" |
+    docker run --rm -i -w /work rust:1.85-slim sh -ec '
+        cat > Cargo.toml
+        mkdir src
+        printf "fn main() {}\n" > src/main.rs
+        set -x
+        cargo --version
+        cargo generate-lockfile
+        cargo tree --locked -e normal,build
+        cargo build --locked -j 1 -v > build.log 2>&1 || {
+            cat build.log
+            exit 1
+        }
+        sed -n "/Compiling/p; /Running .*\/build-script-build/p; /Running .*rustc --crate-name proc_macro2 /p" build.log
+    '
++ cargo --version
+cargo 1.85.1 (d73d2caf9 2024-12-31)
++ cargo generate-lockfile
+    Updating crates.io index
+     Locking 3 packages to latest compatible versions
+      Adding quote v1.0.40 (available: v1.0.47)
++ cargo tree --locked -e normal,build
+ Downloading crates ...
+  Downloaded unicode-ident v1.0.27
+  Downloaded proc-macro2 v1.0.107
+  Downloaded quote v1.0.40
+comparison v0.1.0 (/work)
+└── quote v1.0.40
+    └── proc-macro2 v1.0.107
+        └── unicode-ident v1.0.27
++ cargo build --locked -j 1 -v
++ sed -n /Compiling/p; /Running .*\/build-script-build/p; /Running .*rustc --crate-name proc_macro2 /p build.log
+   Compiling proc-macro2 v1.0.107
+     Running `/work/target/debug/build/proc-macro2-bbc20c9052425716/build-script-build`
+   Compiling unicode-ident v1.0.27
+     Running `/usr/local/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name proc_macro2 --edition=2021 /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/proc-macro2-1.0.107/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --cfg 'feature="proc-macro"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "nightly", "proc-macro", "span-locations"))' -C metadata=0cf70cb5e01564ec -C extra-filename=-4ad5356b4d3b3fcd --out-dir /work/target/debug/deps -L dependency=/work/target/debug/deps --extern unicode_ident=/work/target/debug/deps/libunicode_ident-d719211ee046dfb4.rmeta --cap-lints allow --cfg wrap_proc_macro --check-cfg 'cfg(fuzzing)' --check-cfg 'cfg(no_is_available)' --check-cfg 'cfg(no_literal_byte_character)' --check-cfg 'cfg(no_literal_c_string)' --check-cfg 'cfg(no_source_text)' --check-cfg 'cfg(proc_macro_span)' --check-cfg 'cfg(proc_macro_span_file)' --check-cfg 'cfg(proc_macro_span_location)' --check-cfg 'cfg(procmacro2_backtrace)' --check-cfg 'cfg(procmacro2_build_probe)' --check-cfg 'cfg(procmacro2_nightly_testing)' --check-cfg 'cfg(procmacro2_semver_exempt)' --check-cfg 'cfg(randomize_layout)' --check-cfg 'cfg(span_locations)' --check-cfg 'cfg(super_unstable)' --check-cfg 'cfg(wrap_proc_macro)'`
+   Compiling quote v1.0.40
+   Compiling comparison v0.1.0 (/work)
+
+$ crate=syn; version=2.0.100
+$ printf '[package]\nname = "comparison"\nversion = "0.1.0"\nedition = "2021"\n[dependencies]\n%s = "=%s"\n' "$crate" "$version" |
+    docker run --rm -i -w /work rust:1.85-slim sh -ec '
+        cat > Cargo.toml
+        mkdir src
+        printf "fn main() {}\n" > src/main.rs
+        set -x
+        cargo --version
+        cargo generate-lockfile
+        cargo tree --locked -e normal,build
+        cargo build --locked -j 1 -v > build.log 2>&1 || {
+            cat build.log
+            exit 1
+        }
+        sed -n "/Compiling/p; /Running .*\/build-script-build/p; /Running .*rustc --crate-name proc_macro2 /p" build.log
+    '
++ cargo --version
+cargo 1.85.1 (d73d2caf9 2024-12-31)
++ cargo generate-lockfile
+    Updating crates.io index
+     Locking 4 packages to latest compatible versions
+      Adding syn v2.0.100 (available: v2.0.119)
++ cargo tree --locked -e normal,build
+ Downloading crates ...
+  Downloaded quote v1.0.47
+  Downloaded syn v2.0.100
+  Downloaded unicode-ident v1.0.27
+  Downloaded proc-macro2 v1.0.107
+comparison v0.1.0 (/work)
+└── syn v2.0.100
+    ├── proc-macro2 v1.0.107
+    │   └── unicode-ident v1.0.27
+    ├── quote v1.0.47
+    │   └── proc-macro2 v1.0.107 (*)
+    └── unicode-ident v1.0.27
++ cargo build --locked -j 1 -v
++ sed -n /Compiling/p; /Running .*\/build-script-build/p; /Running .*rustc --crate-name proc_macro2 /p build.log
+   Compiling proc-macro2 v1.0.107
+     Running `/work/target/debug/build/proc-macro2-bbc20c9052425716/build-script-build`
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+     Running `/work/target/debug/build/quote-e5d7ff731743412e/build-script-build`
+     Running `/usr/local/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name proc_macro2 --edition=2021 /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/proc-macro2-1.0.107/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --cfg 'feature="proc-macro"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "nightly", "proc-macro", "span-locations"))' -C metadata=0cf70cb5e01564ec -C extra-filename=-4ad5356b4d3b3fcd --out-dir /work/target/debug/deps -L dependency=/work/target/debug/deps --extern unicode_ident=/work/target/debug/deps/libunicode_ident-d719211ee046dfb4.rmeta --cap-lints allow --cfg wrap_proc_macro --check-cfg 'cfg(fuzzing)' --check-cfg 'cfg(no_is_available)' --check-cfg 'cfg(no_literal_byte_character)' --check-cfg 'cfg(no_literal_c_string)' --check-cfg 'cfg(no_source_text)' --check-cfg 'cfg(proc_macro_span)' --check-cfg 'cfg(proc_macro_span_file)' --check-cfg 'cfg(proc_macro_span_location)' --check-cfg 'cfg(procmacro2_backtrace)' --check-cfg 'cfg(procmacro2_build_probe)' --check-cfg 'cfg(procmacro2_nightly_testing)' --check-cfg 'cfg(procmacro2_semver_exempt)' --check-cfg 'cfg(randomize_layout)' --check-cfg 'cfg(span_locations)' --check-cfg 'cfg(super_unstable)' --check-cfg 'cfg(wrap_proc_macro)'`
+   Compiling syn v2.0.100
+   Compiling comparison v0.1.0 (/work)
+
+Порядок инструмента — DFS postorder по пакетам достижимого графа. В журнале
+Cargo строка «Compiling proc-macro2» появляется при начале работы над пакетом,
+включая его build-script. Вызов rustc для библиотеки proc_macro2 с --extern
+unicode_ident виден позже, после начала компиляции unicode-ident. Cargo
+планирует отдельные единицы сборки. Даже -j 1 сохраняет этот порядок задач,
+а параллельность при -j > 1 дополнительно влияет на порядок строк журнала.
+
+Для syn Cargo активирует quote через features по умолчанию. В Sparse Index
+ребро syn 2.0.100 → quote ^1.0.35 помечено optional=true, поэтому DFS его
+пропускает. Инструмент исключает dev-зависимости и рёбра с target; сравнение
+использует cargo tree -e normal,build, где dev также исключены.
+
+Cargo согласует версии во всём проекте, а каждый запрос инструмента выбирает
+самую новую подходящую неотозванную версию независимо для своего ребра.
+Cargo.lock фиксирует результат cargo generate-lockfile для --locked. Инструмент
+читает версии из индекса и может получить другой результат после его обновления.

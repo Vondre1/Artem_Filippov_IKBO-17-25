@@ -21,11 +21,12 @@ class Color(Enum):
 
 @dataclass(frozen=True)
 class Graph:
-    """Store the root, ordered adjacency, and observed DFS cycles."""
+    """Store the root, ordered adjacency, DFS cycles, and postorder."""
 
     root: PackageId
     adjacency: dict[PackageId, tuple[PackageId, ...]]
     cycles: tuple[Cycle, ...]
+    postorder: tuple[PackageId, ...]
 
     def edges(self) -> tuple[Edge, ...]:
         """Enumerate directed edges in DFS discovery order by source."""
@@ -51,6 +52,7 @@ class Traversal:
         self.colors: dict[PackageId, Color] = {}
         self.adjacency: dict[PackageId, tuple[PackageId, ...]] = {}
         self.cycles: list[Cycle] = []
+        self.postorder: list[PackageId] = []
 
     def children(self, package: Package) -> dict[PackageId, Package]:
         """Resolve sorted, included dependencies and coalesce repeated edges."""
@@ -77,6 +79,7 @@ class Traversal:
                 self.visit(child)
         self.stack.pop()
         self.colors[vertex] = Color.BLACK
+        self.postorder.append(vertex)
 
 
 def build_graph(repository: Repository, name: str, version: str) -> Graph:
@@ -87,7 +90,12 @@ def build_graph(repository: Repository, name: str, version: str) -> Graph:
         traversal.visit(root)
     except RecursionError as error:
         raise GraphError("Глубина графа превышает предел рекурсии.") from error
-    return Graph(root.identity, traversal.adjacency, tuple(traversal.cycles))
+    return Graph(
+        root.identity,
+        traversal.adjacency,
+        tuple(traversal.cycles),
+        tuple(traversal.postorder),
+    )
 
 
 def format_cycles(cycles: tuple[Cycle, ...], test_mode: bool) -> str:
