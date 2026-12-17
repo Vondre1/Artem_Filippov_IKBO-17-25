@@ -1,0 +1,55 @@
+
+$ ./run.sh --config configs/linear.ini
+Корень: A
+Вершины: 3, рёбра: 2
+Рёбра:
+A -> B
+B -> C
+Циклы:
+(нет)
+
+$ ./run.sh --config configs/diamond.ini
+Корень: A
+Вершины: 4, рёбра: 4
+Рёбра:
+A -> B
+A -> C
+B -> D
+C -> D
+Циклы:
+(нет)
+
+$ ./run.sh --config configs/cycle.ini
+Корень: A
+Вершины: 3, рёбра: 3
+Рёбра:
+A -> B
+B -> C
+C -> A
+Циклы:
+A -> B -> C -> A
+
+$ ./run.sh --config configs/self_cycle.ini
+Корень: A
+Вершины: 1, рёбра: 1
+Рёбра:
+A -> A
+Циклы:
+A -> A
+
+$ ./run.sh --config configs/disconnected.ini
+Корень: A
+Вершины: 2, рёбра: 1
+Рёбра:
+A -> B
+Циклы:
+(нет)
+
+$ ./run.sh --config configs/cargo/quote.ini
+Корень: quote@1.0.40
+Вершины: 3, рёбра: 2
+Рёбра:
+quote@1.0.40 -> proc-macro2@1.0.107
+proc-macro2@1.0.107 -> unicode-ident@1.0.27
+Циклы:
+(нет)

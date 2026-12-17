@@ -1,4 +1,4 @@
-"""Expose direct dependency metadata on the command line."""
+"""Build and display the reachable dependency graph."""
 
 import argparse
 import sys
@@ -7,32 +7,31 @@ from pathlib import Path
 from .cargo_repository import CargoRepository
 from .config import ROOT, Config, load_config
 from .errors import ConfigError, GraphError
-from .models import Dependency
+from .graph import Graph, build_graph, format_cycles
+from .test_repository import TestRepository
 
 
-def description(dep: Dependency) -> str:
-    """Format the alias, constraint, kind, and inclusion decision."""
-    reason = dep.exclusion()
-    if reason is None:
-        dep.check_registry()
-    status = "included" if reason is None else f"excluded ({reason})"
-    name = dep.name if dep.package is None else f"{dep.name} ({dep.package})"
-    return f"{name} {dep.requirement} kind={dep.kind} {status}"
+def load_graph(config: Config) -> Graph:
+    """Select the configured repository and build the reachable graph."""
+    if config.test_mode:
+        repo = TestRepository(ROOT / config.repository_url)
+    else:
+        repo = CargoRepository(config.repository_url, ROOT / ".cache")
+    return build_graph(repo, config.package_name, config.package_version)
 
 
 def run(config: Config) -> None:
-    """Show direct declarations from an exact Cargo release."""
-    if config.test_mode:
-        print("Конфигурация тестового режима проверена.")
-        return
-    repo = CargoRepository(config.repository_url, ROOT / ".cache")
-    package = repo.get_package(config.package_name, config.package_version)
-    print(package.identity.label())
-    print("Прямые зависимости:")
-    if not package.dependencies:
-        print("(нет)")
-    for dep in package.dependencies:
-        print(description(dep))
+    """Show the root, graph size, directed edges, and observed cycles."""
+    graph = load_graph(config)
+    mode = config.test_mode
+    edges = graph.edges()
+    print(f"Корень: {graph.root.label(mode)}")
+    print(f"Вершины: {len(graph.adjacency)}, рёбра: {len(edges)}")
+    print("Рёбра:")
+    for source, target in edges:
+        print(f"{source.label(mode)} -> {target.label(mode)}")
+    print("Циклы:")
+    print(format_cycles(graph.cycles, mode) if graph.cycles else "(нет)")
 
 
 def main() -> int:

@@ -11,7 +11,6 @@ from urllib.error import HTTPError, URLError
 
 from cargo_depgraph.cache import HTTP_TIMEOUT, CacheEntry
 from cargo_depgraph.cargo_repository import CargoRepository, sparse_path
-from cargo_depgraph.cli import description
 from cargo_depgraph.errors import RepositoryError
 from cargo_depgraph.models import Dependency
 
@@ -123,21 +122,19 @@ class CargoTests(unittest.TestCase):
         """Include normal and build dependencies and explain exclusions."""
         package = self.repo.get_package("quote", "1.0.40")
         self.assertEqual(
-            [description(dep) for dep in package.dependencies],
+            [(dep.kind, dep.exclusion()) for dep in package.dependencies],
             [
-                "pm (proc-macro2) ^1.0.80 kind=normal included",
-                "helper ~0.2 kind=build included",
-                "trybuild ^1 kind=dev excluded (dev)",
-                "extra * kind=normal excluded (optional)",
-                "platform 1.* kind=normal excluded (target=cfg(windows))",
+                ("normal", None),
+                ("build", None),
+                ("dev", "dev"),
+                ("normal", "optional"),
+                ("normal", "target=cfg(windows)"),
             ],
         )
 
     def test_foreign_registry(self):
         """Reject an included dependency from an alternative registry."""
         dep = Dependency("quote", "*", registry="https://other.example/")
-        with self.assertRaisesRegex(RepositoryError, "сторонний registry"):
-            description(dep)
         with self.assertRaisesRegex(RepositoryError, "сторонний registry"):
             self.repo.resolve_dependency(dep)
         self.urlopen.assert_not_called()
